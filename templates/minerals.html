@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Browse minerals — MINTS Explorer{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Browse minerals</h1>
+    <p class="text-zinc-500 text-sm mt-1"><span id="result-count">{{ minerals|length }}</span> of {{ total }} minerals in this explorer</p>
+  </div>
+  <a href="{{ source_url }}" target="_blank" rel="noopener" class="text-xs text-zinc-500 hover:text-gold">Data: MINTS ↗</a>
+</div>
+
+<form id="filter-form" action="{{ url_for('minerals') }}" method="get" class="mt-6 rounded-2xl border border-edge bg-panel/60 p-4 flex flex-col md:flex-row gap-3">
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search by name, formula or system…"
+         class="flex-1 rounded-full bg-ink border border-edge px-5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-gold/60">
+  <select name="system" class="rounded-full bg-ink border border-edge px-4 py-2.5 text-sm focus:outline-none">
+    <option value="">All crystal systems</option>
+    {% for s in systems %}
+    <option value="{{ s }}" {% if system == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <select name="has_images" class="rounded-full bg-ink border border-edge px-4 py-2.5 text-sm focus:outline-none">
+    <option value="">With or without images</option>
+    <option value="yes" {% if has_images == 'yes' %}selected{% endif %}>With images only</option>
+    <option value="no" {% if has_images == 'no' %}selected{% endif %}>Without images</option>
+  </select>
+  <button class="rounded-full bg-gold text-ink font-semibold text-sm px-6 py-2.5 hover:bg-amber-300 transition">Apply</button>
+</form>
+
+<div id="grid" class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+  {% for m in minerals %}
+  {% include "card.html" %}
+  {% else %}
+  <p class="text-zinc-500 col-span-full py-10 text-center">No minerals match these filters.</p>
+  {% endfor %}
+</div>
+<p id="empty-note" class="hidden text-zinc-500 py-10 text-center">No minerals match — try a different search.</p>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Live search: as you type, query /api/minerals and re-render the grid.
+  const q = document.getElementById('q');
+  const grid = document.getElementById('grid');
+  const count = document.getElementById('result-count');
+  const emptyNote = document.getElementById('empty-note');
+  let timer = null;
+  function card(m) {
+    const media = m.thumbnail_url
+      ? `<img src="${esc(m.thumbnail_url).replace(/ /g, '%20').replace(/&/g, '%26')}" alt="${esc(m.name)} photomicrograph" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">`
+      : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-panel via-[#1a2030] to-[#241d33]">
+          <span class="font-display text-6xl text-zinc-700">${esc(m.name[0])}</span>
+        </div>`;
+    return `<a href="/mineral/${m.mineral_id}" class="mineral-card group">
+      <div class="relative aspect-[16/10] overflow-hidden bg-panel">
+        ${media}
+        <span class="absolute top-2 left-2 rounded-full bg-ink/80 backdrop-blur px-2.5 py-1 text-[11px] font-semibold text-zinc-200">${esc(m.crystal_system)}</span>
+        ${m.image_count > 0 ? `<span class="absolute bottom-2 right-2 rounded-full bg-ink/80 backdrop-blur px-2.5 py-1 text-[11px] font-mono text-gold">${m.image_count} photos</span>` : ''}
+      </div>
+      <div class="p-4">
+        <h3 class="font-display font-bold text-lg leading-snug text-white">${esc(m.name)}</h3>
+        <p class="text-xs text-zinc-500 mt-1 truncate font-mono">${esc(m.formula || '')}</p>
+        <p class="text-xs text-zinc-500 mt-2">${m.series_count} series · ${m.image_count} images</p>
+      </div>
+    </a>`;
+  }
+  function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  q.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const params = new URLSearchParams(new FormData(document.getElementById('filter-form')));
+      const res = await fetch('/api/minerals?' + params.toString());
+      const data = await res.json();
+      grid.innerHTML = data.minerals.map(card).join('');
+      count.textContent = data.count;
+      emptyNote.classList.toggle('hidden', data.count > 0);
+    }, 250);
+  });
+</script>
+{% endblock %}

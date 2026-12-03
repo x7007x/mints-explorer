@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}{{ mineral.name }} — MINTS Explorer{% endblock %}
+{% block content %}
+<nav class="text-xs text-zinc-500 mb-5">
+  <a href="{{ url_for('index') }}" class="hover:text-gold">Home</a> /
+  <a href="{{ url_for('minerals') }}" class="hover:text-gold">Minerals</a> /
+  <span class="text-zinc-300">{{ mineral.name }}</span>
+</nav>
+
+<header class="rounded-3xl border border-edge bg-panel/50 p-6 sm:p-8">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">{{ mineral.name }}</h1>
+      <p class="font-mono text-sm text-gold mt-3 break-words">{{ mineral | formula }}</p>
+    </div>
+    <span class="rounded-full bg-crystal/20 text-violet-200 border border-crystal/40 px-4 py-1.5 text-sm font-semibold shrink-0">{{ mineral.crystal_system }}</span>
+  </div>
+  <div class="mt-5 flex flex-wrap gap-2 text-xs">
+    <span class="pill">{{ mineral.series_count }} image series</span>
+    <span class="pill">{{ mineral.image_count }} photomicrographs</span>
+    <a class="pill pill-link" href="{{ mineral.source_urls.mineral_data }}" target="_blank" rel="noopener">Mineral Data on MINTS ↗</a>
+    <a class="pill pill-link" href="{{ mineral.source_urls.images_index }}" target="_blank" rel="noopener">Images Index on MINTS ↗</a>
+  </div>
+</header>
+
+{% if mineral.diagram_images %}
+<section class="mt-8">
+  <h2 class="section-title">Crystal drawing &amp; n–Δn chart</h2>
+  <p class="text-xs text-zinc-500 mt-1">Drawings by M.M. Raith, via the MINTS origin site. Click to enlarge.</p>
+  <div class="mt-4 grid sm:grid-cols-2 gap-4">
+    {% for d in mineral.diagram_images %}
+    <figure class="rounded-2xl border border-edge bg-white overflow-hidden cursor-pointer" onclick="openLightbox('{{ d.url | urlenc }}', '{{ mineral.name }} — diagram')">
+      <img src="{{ d.url | urlenc }}" alt="{{ mineral.name }} diagram" loading="lazy" class="w-full h-auto">
+      <figcaption class="px-3 py-2 text-xs text-zinc-600 bg-zinc-100">{{ loop.index == 1 and 'Crystal drawing' or 'n–Δn chart' }} · MINTS</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="mt-8">
+  <h2 class="section-title">Mineral data</h2>
+  <div class="mt-4 grid lg:grid-cols-2 gap-4">
+    {% for key, title, accent in blocks %}
+    {% set block = mineral.data_blocks.get(key) or {} %}
+    {% if block %}
+    <article class="rounded-2xl border border-edge bg-panel/60 p-5 block-{{ accent }}">
+      <h3 class="font-display font-bold text-lg text-white flex items-center gap-2"><span class="dot dot-{{ accent }}"></span>{{ title }}</h3>
+      <dl class="mt-4 space-y-3">
+        {% for label, value in block.items() %}
+        <div class="grid grid-cols-[9rem_1fr] gap-3 text-sm">
+          <dt class="text-zinc-500 font-medium">{{ label }}</dt>
+          <dd class="text-zinc-200 leading-relaxed">
+            {% if value is string %}{{ value or '—' }}
+            {% else %}{% for v in value %}{{ v }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}
+          </dd>
+        </div>
+        {% endfor %}
+      </dl>
+    </article>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mt-10">
+  <h2 class="section-title">Photomicrographs</h2>
+  {% if not mineral.series %}
+  <p class="mt-3 text-sm text-zinc-500 rounded-2xl border border-dashed border-edge p-6 text-center">
+    No photomicrographs attached to this mineral on MINTS yet — the MINTS team notes the database is expanded over time.
+  </p>
+  {% endif %}
+  {% for s in mineral.series %}
+  <article class="mt-6 rounded-3xl border border-edge bg-panel/40 overflow-hidden">
+    <div class="p-5 sm:p-6 border-b border-edge flex flex-wrap justify-between gap-3">
+      <div>
+        <h3 class="font-display font-bold text-xl text-white">{{ s.title or 'Image series' }}</h3>
+        <p class="text-sm text-zinc-400 mt-1">
+          {{ s.info.rock or '' }}{% if s.info.locality %} · {{ s.info.locality }}{% endif %}
+        </p>
+        <p class="text-xs text-zinc-500 mt-1">
+          {% if s.info.source %}Source: {{ s.info.source }} · {% endif %}
+          {% if s.info.photos %}Photos: {{ s.info.photos }}{% endif %}
+        </p>
+      </div>
+      <a href="{{ s.url }}" target="_blank" rel="noopener" class="text-xs font-semibold text-gold hover:underline self-start">View on MINTS ↗</a>
+    </div>
+
+    {% set ppl = s.images | selectattr('section', 'equalto', 'PPL') | list %}
+    {% set xpol = s.images | selectattr('section', 'equalto', '+Pol') | list %}
+    {% set other = s.images | rejectattr('section', 'in', ['PPL', '+Pol']) | list %}
+    <div class="px-5 sm:px-6 pt-4 flex gap-2 text-sm" data-tabs>
+      {% if ppl %}<button class="tab-btn active" data-tab="ppl-{{ s.series_id }}">PPL · {{ ppl|length }}</button>{% endif %}
+      {% if xpol %}<button class="tab-btn {% if not ppl %}active{% endif %}" data-tab="xpol-{{ s.series_id }}">+Pol · {{ xpol|length }}</button>{% endif %}
+      {% if other %}<button class="tab-btn" data-tab="other-{{ s.series_id }}">Additional · {{ other|length }}</button>{% endif %}
+    </div>
+    <div class="p-5 sm:p-6 pt-4">
+      {% for group, imgs in [('ppl', ppl), ('xpol', xpol), ('other', other)] %}
+      {% if imgs %}
+      <div class="tab-panel {% if (group == 'ppl' and ppl) or (group == 'xpol' and not ppl) %}{% else %}hidden{% endif %}" id="{{ group }}-{{ s.series_id }}">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {% for im in imgs %}
+          <figure class="photo-card">
+            <img src="{{ im.low_resolution_url | urlenc }}" alt="{{ im.label }}" loading="lazy"
+                 class="w-full aspect-[3/2] object-cover cursor-pointer"
+                 onclick="openLightbox('{{ im.full_size_url | urlenc }}', {{ im.label | tojson }})">
+            <figcaption class="p-3">
+              <p class="text-sm font-medium text-zinc-100 leading-snug">{{ im.label }}</p>
+              <p class="text-xs text-zinc-500 mt-1.5">
+                {% if im.width_of_view %}Width {{ im.width_of_view }} · {% endif %}
+                {% if im.polarizer_orientation %}pol {{ im.polarizer_orientation }}{% endif %}
+              </p>
+              {% if im.comment %}<p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">{{ im.comment }}</p>{% endif %}
+              <a href="{{ im.full_size_url | urlenc }}" target="_blank" rel="noopener" class="text-xs text-gold hover:underline mt-2 inline-block">Full-size image ↗</a>
+            </figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<div id="lightbox" class="lightbox hidden" onclick="if(event.target===this) closeLightbox()">
+  <button class="absolute top-4 right-4 text-white text-3xl leading-none px-3" onclick="closeLightbox()" aria-label="Close">×</button>
+  <figure class="max-w-5xl w-full px-4">
+    <img id="lightbox-img" src="" alt="" class="w-full h-auto max-h-[82vh] object-contain bg-ink">
+    <figcaption id="lightbox-cap" class="text-center text-sm text-zinc-300 mt-3"></figcaption>
+  </figure>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // PPL / +Pol tabs
+  document.querySelectorAll('[data-tabs]').forEach(bar => {
+    const article = bar.closest('article');
+    bar.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        article.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+  });
+  function openLightbox(src, cap) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-cap').textContent = cap || '';
+    document.getElementById('lightbox').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.add('hidden');
+    document.getElementById('lightbox-img').src = '';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+{% endblock %}

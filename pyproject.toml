@@ -1,0 +1,8 @@
+[project]
+name = "mints-explorer"
+version = "0.1.0"
+description = "MINTS Explorer — a modern, non-commercial teaching explorer for Minerals in Thin Section"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+]

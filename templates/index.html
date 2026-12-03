@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero rounded-3xl border border-edge overflow-hidden relative">
+  <div class="px-6 sm:px-10 py-12 sm:py-16 relative">
+    <p class="text-xs uppercase tracking-[0.3em] text-gold font-semibold">Optical mineralogy · Thin-section petrography</p>
+    <h1 class="font-display font-extrabold text-white text-4xl sm:text-6xl leading-[1.05] mt-4 max-w-3xl">
+      Every rock-forming mineral,<br><span class="italic text-transparent bg-clip-text bg-gradient-to-r from-gold via-amber-200 to-crystal">seen through the microscope.</span>
+    </h1>
+    <p class="mt-5 max-w-2xl text-zinc-400 leading-relaxed">
+      Optical data, crystal drawings, n–Δn charts and photomicrograph series for
+      <strong class="text-zinc-200">{{ stats.minerals }} minerals</strong> — condensed from
+      <a class="text-gold underline underline-offset-4" href="{{ source_url }}" target="_blank" rel="noopener">Minerals in Thin Section (MINTS)</a>,
+      presented as a fast, searchable explorer.
+    </p>
+    <form action="{{ url_for('minerals') }}" method="get" class="mt-8 flex max-w-xl gap-2">
+      <input name="q" type="search" placeholder="Search a mineral — try “quartz”, “garnet”, “olivine”…"
+             class="flex-1 rounded-full bg-panel border border-edge px-5 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/20">
+      <button class="rounded-full bg-gold text-ink font-semibold text-sm px-6 py-3 hover:bg-amber-300 transition shrink-0">Search</button>
+    </form>
+    <div class="mt-6 flex flex-wrap gap-2">
+      {% for s in systems %}
+      <a href="{{ url_for('minerals', system=s) }}" class="chip">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-5 border-t border-edge divide-x divide-edge bg-panel/60">
+    <div class="stat"><span class="stat-n" data-stat="minerals">{{ stats.minerals }}</span><span class="stat-l">Minerals</span></div>
+    <div class="stat"><span class="stat-n">{{ stats.series }}</span><span class="stat-l">Image series</span></div>
+    <div class="stat"><span class="stat-n">{{ stats.images }}</span><span class="stat-l">Photomicrographs</span></div>
+    <div class="stat"><span class="stat-n">{{ stats.crystal_systems }}</span><span class="stat-l">Crystal systems</span></div>
+    <div class="stat"><span class="stat-n">{{ stats.minerals_with_images }}</span><span class="stat-l">With images</span></div>
+  </div>
+</section>
+
+<section class="mt-12">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Most photographed</h2>
+      <p class="text-zinc-500 text-sm mt-1">Minerals with the largest photomicrograph collections on MINTS.</p>
+    </div>
+    <a href="{{ url_for('minerals') }}" class="text-sm text-gold font-semibold hover:underline shrink-0">Browse all {{ stats.minerals }} →</a>
+  </div>
+  <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {% for m in featured %}
+    {% include "card.html" %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mt-12 rounded-3xl border border-edge bg-panel/50 p-6 sm:p-8">
+  <h2 class="font-display font-bold text-2xl text-white">How to read a data sheet</h2>
+  <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
+    <div class="guide border-violet-400/40"><span class="guide-t text-violet-300">Formula &amp; optics</span><p class="text-zinc-400 mt-1">Chemical formula, optic class &amp; sign, refractive indices, birefringence, 2V, pleochroism.</p></div>
+    <div class="guide border-sky-400/40"><span class="guide-t text-sky-300">Morphology</span><p class="text-zinc-400 mt-1">Habit, surface, cleavage, twinning and extinction characteristics.</p></div>
+    <div class="guide border-emerald-400/40"><span class="guide-t text-emerald-300">Reaction features</span><p class="text-zinc-400 mt-1">Reaction textures and low-temperature alteration / decomposition.</p></div>
+    <div class="guide border-zinc-400/40"><span class="guide-t text-zinc-300">Occurrence</span><p class="text-zinc-400 mt-1">Igneous, metamorphic, sedimentary, hydrothermal and other settings.</p></div>
+    <div class="guide border-amber-400/40"><span class="guide-t text-amber-300">Distinctive properties</span><p class="text-zinc-400 mt-1">What sets the mineral apart — plus extra comments.</p></div>
+  </div>
+  <p class="mt-5 text-xs text-zinc-500">Data are condensed summaries, not a replacement for the standard works on optical mineralogy cited on the MINTS site.</p>
+</section>
+{% endblock %}
