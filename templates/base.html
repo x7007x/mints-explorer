@@ -30,19 +30,19 @@
   <div class="aurora" aria-hidden="true"></div>
 
   <header class="sticky top-0 z-40 backdrop-blur bg-ink/80 border-b border-edge">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-6">
-      <a href="{{ url_for('index') }}" class="flex items-center gap-3 shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <a href="{{ url_for('index') }}" class="flex min-w-0 items-center gap-2.5 shrink-0">
         <span class="logo-gem">◆</span>
-        <span class="leading-none">
-          <span class="block font-display font-extrabold text-xl tracking-tight text-white">MINTS <span class="text-gold">Explorer</span></span>
-          <span class="block text-[11px] uppercase tracking-[0.22em] text-zinc-500">Minerals in Thin Section</span>
+        <span class="leading-none min-w-0">
+          <span class="block font-display font-extrabold text-lg sm:text-xl tracking-tight text-white whitespace-nowrap">MINTS <span class="text-gold">Explorer</span></span>
+          <span class="hidden sm:block text-[11px] uppercase tracking-[0.22em] text-zinc-500">Minerals in Thin Section</span>
         </span>
       </a>
-      <nav class="ml-auto flex items-center gap-1 text-sm">
+      <nav class="ml-auto flex min-w-0 items-center gap-0.5 text-sm">
         <a href="{{ url_for('index') }}" class="navlink">Home</a>
-        <a href="{{ url_for('minerals') }}" class="navlink">Browse minerals</a>
+        <a href="{{ url_for('minerals') }}" class="navlink"><span class="hidden sm:inline">Browse minerals</span><span class="sm:hidden">Browse</span></a>
         <a href="{{ url_for('api_stats') }}" class="navlink font-mono text-xs">API</a>
-        <a href="{{ source_url }}" target="_blank" rel="noopener" class="ml-2 hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gold/15 text-gold px-3 py-1.5 text-xs font-semibold hover:bg-gold/25 transition">Original MINTS site ↗</a>
+        <a href="{{ source_url }}" target="_blank" rel="noopener" class="ml-1 hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gold/15 text-gold px-3 py-1.5 text-xs font-semibold hover:bg-gold/25 transition">Original MINTS site ↗</a>
       </nav>
     </div>
   </header>

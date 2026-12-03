@@ -11,7 +11,7 @@
 
 <form id="filter-form" action="{{ url_for('minerals') }}" method="get" class="mt-6 rounded-2xl border border-edge bg-panel/60 p-4 flex flex-col md:flex-row gap-3">
   <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search by name, formula or system…"
-         class="flex-1 rounded-full bg-ink border border-edge px-5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-gold/60">
+         class="flex-1 min-w-0 w-full rounded-full bg-ink border border-edge px-5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-gold/60">
   <select name="system" class="rounded-full bg-ink border border-edge px-4 py-2.5 text-sm focus:outline-none">
     <option value="">All crystal systems</option>
     {% for s in systems %}

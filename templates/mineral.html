@@ -48,9 +48,9 @@
       <h3 class="font-display font-bold text-lg text-white flex items-center gap-2"><span class="dot dot-{{ accent }}"></span>{{ title }}</h3>
       <dl class="mt-4 space-y-3">
         {% for label, value in block.items() %}
-        <div class="grid grid-cols-[9rem_1fr] gap-3 text-sm">
-          <dt class="text-zinc-500 font-medium">{{ label }}</dt>
-          <dd class="text-zinc-200 leading-relaxed">
+        <div class="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] gap-3 text-sm">
+          <dt class="text-zinc-500 font-medium min-w-0 break-words">{{ label }}</dt>
+          <dd class="text-zinc-200 leading-relaxed min-w-0 break-words">
             {% if value is string %}{{ value or '—' }}
             {% else %}{% for v in value %}{{ v }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}
           </dd>

@@ -1,6 +1,14 @@
 /* MINTS Explorer — custom styles on top of Tailwind */
 html { scroll-behavior: smooth; }
+/* Mobile overflow guard: no element may ever push the page wider than the
+   viewport (the header used to overflow on phones, shifting the whole page
+   sideways and clipping the hero on the left). clip keeps sticky working. */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
 body { background: #0b0d12; }
+/* Flex inputs must be allowed to shrink below their intrinsic width. */
+input[type="search"], input[type="text"], select { min-width: 0; }
+@media (max-width: 639px) { .navlink { padding: .45rem .55rem; } }
 ::selection { background: #e8b34b; color: #0b0d12; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #2a3040; border-radius: 8px; }
