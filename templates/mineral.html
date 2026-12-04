@@ -30,22 +30,22 @@
         </div>
       </div>
 
-      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2">
-        <div class="bg-panel px-4 py-4 min-w-0">
-          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Birefringence Δn</dt>
-          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.birefringence or '—' }}</dd>
+      <dl class="divide-y divide-line border-y border-line">
+        <div class="grid gap-1 py-3 sm:grid-cols-[160px_1fr] sm:gap-6">
+          <dt class="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-dim">Birefringence Δn</dt>
+          <dd class="text-[14px] leading-relaxed text-paper/90 break-words">{{ facts.birefringence or '—' }}</dd>
         </div>
-        <div class="bg-panel px-4 py-4 min-w-0">
-          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Optic angle 2V</dt>
-          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.optic_angle or '—' }}</dd>
+        <div class="grid gap-1 py-3 sm:grid-cols-[160px_1fr] sm:gap-6">
+          <dt class="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-dim">Optic angle 2V</dt>
+          <dd class="text-[14px] leading-relaxed text-paper/90 break-words">{{ facts.optic_angle or '—' }}</dd>
         </div>
-        <div class="bg-panel px-4 py-4 min-w-0">
-          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Optic class &amp; sign</dt>
-          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.optic or '—' }}</dd>
+        <div class="grid gap-1 py-3 sm:grid-cols-[160px_1fr] sm:gap-6">
+          <dt class="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-dim">Optic class &amp; sign</dt>
+          <dd class="text-[14px] leading-relaxed text-paper/90 break-words">{{ facts.optic or '—' }}</dd>
         </div>
-        <div class="bg-panel px-4 py-4 min-w-0">
-          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Relief</dt>
-          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.relief or '—' }}</dd>
+        <div class="grid gap-1 py-3 sm:grid-cols-[160px_1fr] sm:gap-6">
+          <dt class="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-dim">Relief</dt>
+          <dd class="text-[14px] leading-relaxed text-paper/90 break-words">{{ facts.relief or '—' }}</dd>
         </div>
       </dl>
     </div>
