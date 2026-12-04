@@ -1,10 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Not found — MINTS Explorer{% endblock %}
+{% block title %}Not found — MINTS{% endblock %}
 {% block content %}
-<div class="text-center py-20">
-  <p class="font-display text-7xl text-zinc-700">404</p>
-  <h1 class="font-display font-bold text-2xl text-white mt-4">This mineral isn't in the collection</h1>
-  <p class="text-zinc-500 mt-2">It may not have been scraped yet, or the link is wrong.</p>
-  <a href="{{ url_for('minerals') }}" class="inline-block mt-6 rounded-full bg-gold text-ink font-semibold text-sm px-6 py-3">Browse all minerals</a>
-</div>
+<section class="mx-auto max-w-[1400px] px-5 pt-24 pb-10 text-center sm:px-8">
+  <div class="label">Not found</div>
+  <p class="mt-6 font-display text-[clamp(4rem,12vw,8rem)] font-light leading-none text-dim">404</p>
+  <h1 class="mt-6 font-display text-[clamp(1.7rem,3.6vw,2.6rem)] font-light tracking-tight">This mineral isn't in the collection</h1>
+  <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">It may not have been scraped yet, or the link is wrong.</p>
+  <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+    <a href="{{ url_for('minerals') }}" class="btn btn-solid">Browse the index</a>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost">Overview</a>
+  </div>
+</section>
 {% endblock %}

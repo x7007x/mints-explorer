@@ -7,6 +7,7 @@ Images are hotlinked from the origin site, never re-hosted here.
 """
 import json
 import os
+import random
 from urllib.parse import quote
 
 from flask import Flask, abort, jsonify, render_template, request
@@ -54,7 +55,19 @@ def _has_images(m):
     return m["image_count"] > 0
 
 
-def filter_minerals(q="", system="", has_images=""):
+ALL_LETTERS = [chr(c) for c in range(ord("A"), ord("Z") + 1)]
+
+
+def letter_counts():
+    counts = {letter: 0 for letter in ALL_LETTERS}
+    for m in MINERALS:
+        letter = (m["name"][:1] or "").upper()
+        if letter in counts:
+            counts[letter] += 1
+    return counts
+
+
+def filter_minerals(q="", system="", has_images="", letter=""):
     q = (q or "").strip().lower()
     out = MINERALS
     if system:
@@ -63,6 +76,9 @@ def filter_minerals(q="", system="", has_images=""):
         out = [m for m in out if _has_images(m)]
     elif has_images == "no":
         out = [m for m in out if not _has_images(m)]
+    if letter:
+        letter = letter.strip().upper()[:1]
+        out = [m for m in out if m["name"][:1].upper() == letter]
     if q:
         out = [
             m
@@ -72,6 +88,33 @@ def filter_minerals(q="", system="", has_images=""):
             or q in m["crystal_system"].lower()
         ]
     return out
+
+
+def _first_text(block, *labels):
+    """First non-empty text value for one of the labels (values may be str or list)."""
+    for label in labels:
+        value = (block or {}).get(label)
+        if isinstance(value, list):
+            value = next((v for v in value if str(v).strip()), "")
+        if value and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def facts_of(m):
+    """Text facts for the mineral page, pulled from the formula/optical block."""
+    opt = (m.get("data_blocks") or {}).get("formula_and_optical_data") or {}
+    distinct = (m.get("data_blocks") or {}).get("distinctive_properties") or {}
+    return {
+        "birefringence": _first_text(opt, "Birefringence (max.)", "Birefringence"),
+        "optic_angle": _first_text(opt, "Optic Angle"),
+        "optic": _first_text(opt, "Optic class & sign"),
+        "relief": _first_text(opt, "Relief"),
+        "colour": _first_text(opt, "Colour / pleochroism", "Colour"),
+        "distinctive": _first_text(
+            distinct, "Distinctive properties", "Additional comments"
+        ),
+    }
 
 
 def summary(m):
@@ -103,6 +146,12 @@ def stats():
 
 
 # ---------------------------------------------------------------- pages
+@app.context_processor
+def inject_footer_stats():
+    # The footer (base.html) shows catalogue totals on every page.
+    return {"footer_stats": stats()}
+
+
 @app.route("/")
 def index():
     featured = sorted(MINERALS, key=lambda m: m["image_count"], reverse=True)[:8]
@@ -111,6 +160,8 @@ def index():
         stats=stats(),
         systems=SYSTEMS,
         featured=featured,
+        letters=letter_counts(),
+        all_letters=ALL_LETTERS,
         source=SOURCE,
         source_url=SOURCE_URL,
     )
@@ -121,14 +172,18 @@ def minerals():
     q = request.args.get("q", "")
     system = request.args.get("system", "")
     has_images = request.args.get("has_images", "")
-    results = filter_minerals(q, system, has_images)
+    letter = request.args.get("letter", "")
+    results = filter_minerals(q, system, has_images, letter)
     return render_template(
         "minerals.html",
         minerals=results,
         q=q,
         system=system,
         has_images=has_images,
+        letter=letter.strip().upper()[:1],
         systems=SYSTEMS,
+        letters=letter_counts(),
+        all_letters=ALL_LETTERS,
         total=len(MINERALS),
         source=SOURCE,
         source_url=SOURCE_URL,
@@ -141,16 +196,41 @@ def mineral_detail(mineral_id):
     if not m:
         abort(404)
     blocks = [
-        ("formula_and_optical_data", "Formula & Optical Data", "violet"),
-        ("morphology", "Morphology", "sky"),
-        ("reaction_features", "Reaction Features", "emerald"),
-        ("occurrence", "Occurrence", "zinc"),
-        ("distinctive_properties", "Distinctive Properties", "amber"),
+        ("formula_and_optical_data", "Formula & Optical Data"),
+        ("morphology", "Morphology"),
+        ("reaction_features", "Reaction Features"),
+        ("occurrence", "Occurrence"),
+        ("distinctive_properties", "Distinctive Properties"),
     ]
+    ordered = sorted(MINERALS, key=lambda x: x["name"].lower())
+    idx = next(i for i, x in enumerate(ordered) if x["mineral_id"] == m["mineral_id"])
+    prev_m = ordered[idx - 1] if idx > 0 else ordered[-1]
+    next_m = ordered[idx + 1] if idx + 1 < len(ordered) else ordered[0]
+    related = [
+        x
+        for x in sorted(MINERALS, key=lambda x: x["image_count"], reverse=True)
+        if x["crystal_system"] == m["crystal_system"]
+        and x["mineral_id"] != m["mineral_id"]
+    ][:8]
     return render_template(
         "mineral.html",
         mineral=m,
         blocks=blocks,
+        facts=facts_of(m),
+        letter=(m["name"][:1] or "").upper(),
+        prev_m=prev_m,
+        next_m=next_m,
+        related=related,
+        source=SOURCE,
+        source_url=SOURCE_URL,
+    )
+
+
+@app.route("/api")
+def api_docs():
+    return render_template(
+        "api.html",
+        stats=stats(),
         source=SOURCE,
         source_url=SOURCE_URL,
     )
@@ -199,6 +279,12 @@ def api_search():
 @app.route("/api/stats")
 def api_stats():
     return jsonify(stats())
+
+
+@app.route("/api/random")
+def api_random():
+    m = random.choice(MINERALS)
+    return jsonify({"source": SOURCE, "source_url": SOURCE_URL, **summary(m)})
 
 
 @app.errorhandler(404)

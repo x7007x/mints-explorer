@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}JSON API — MINTS{% endblock %}
+{% block description %}Read-only JSON API for the MINTS mineral catalogue: search, filtering, statistics, full mineral records and image links.{% endblock %}
+{% block content %}
+
+<section class="mx-auto max-w-[1100px] px-5 pt-14 sm:px-8">
+  <div class="label">Documentation</div>
+  <h1 class="mt-3 font-display text-[clamp(2.4rem,5vw,4.2rem)] font-light leading-none tracking-[-0.02em]">
+    A read-only API for<br><span class="italic text-accent2">optical mineralogy</span>
+  </h1>
+  <p class="mt-6 max-w-2xl text-[15.5px] leading-relaxed text-muted">
+    Everything the site shows comes from these endpoints. Responses are JSON, keys are stable,
+    there is no authentication and no rate limit. CORS is open, so you can call them from a notebook,
+    a script or another site.
+  </p>
+
+  <div class="mt-12 space-y-3">
+    {% set endpoints = [
+      ('GET', '/api/minerals', 'Search and filter the catalogue. Query params: q (name, formula or system), system, has_images (yes/no), letter.', '{"count": 148, "minerals": [ {"name": "Zoisite", "crystal_system": "Orthorhombic", "formula": "…", "series_count": 8, "image_count": 66, "url": "/mineral/1527717120"} ]}'),
+      ('GET', '/api/minerals/{id}', 'One full record: data blocks, photo series with captions, diagram images, and hotlinked image URLs.', '{"mineral": {"name": "Zoisite", "data_blocks": { … }, "series": [ … ], "diagram_images": [ … ]}}'),
+      ('GET', '/api/search?q=', 'Lightweight name search that returns display names and page URLs — used by the search palette on this site.', '{"q": "garnet", "count": 3, "results": [ {"name": "Garnet", "url": "/mineral/1499843819", …} ]}'),
+      ('GET', '/api/stats', 'Catalogue totals: minerals, photo series, photomicrographs, crystal systems.', '{"minerals": 148, "series": 357, "images": 1478, "crystal_systems": 8, "minerals_with_images": 40}'),
+      ('GET', '/api/random', 'One random mineral summary. Handy for a daily-mineral bot.', '{"name": "Staurolite", "crystal_system": "Monoclinic", "url": "/mineral/…", …}'),
+      ('GET', '/api', 'This documentation page.', '{"minerals": 148, "series": 357, "images": 1478}')
+    ] %}
+    {% for method, path, desc, sample in endpoints %}
+    <article class="endpoint">
+      <div class="flex flex-wrap items-baseline gap-3">
+        <span class="method">{{ method }}</span>
+        <code class="path">{{ path }}</code>
+      </div>
+      <p class="mt-3 text-[14px] leading-relaxed text-muted">{{ desc }}</p>
+      <pre class="code mt-4 overflow-x-auto"><code>{{ sample }}</code></pre>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="mt-16 grid gap-6 md:grid-cols-2">
+    <div class="series-card">
+      <div class="label">Python</div>
+<pre class="code mt-3"><code><span class="c-dim">import</span> requests
+
+r = requests.get(
+    <span class="c-str">"{{ request.url_root }}api/minerals"</span>,
+    params={<span class="c-key">"system"</span>: <span class="c-str">"Monoclinic"</span>},
+).json()
+
+<span class="c-dim">for</span> m <span class="c-dim">in</span> r[<span class="c-str">"minerals"</span>]:
+    <span class="c-dim">print</span>(m[<span class="c-str">"name"</span>], m[<span class="c-str">"image_count"</span>])</code></pre>
+    </div>
+    <div class="series-card">
+      <div class="label">JavaScript</div>
+<pre class="code mt-3"><code><span class="c-dim">const</span> res = <span class="c-dim">await</span> fetch(
+  <span class="c-str">"{{ request.url_root }}api/search?q=garnet"</span>
+);
+<span class="c-dim">const</span> data = <span class="c-dim">await</span> res.json();
+console.log(data.results[0].url);</code></pre>
+    </div>
+  </div>
+
+  <div class="mt-16 border-t border-line pt-8">
+    <div class="label">Data &amp; attribution</div>
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
+      Optical descriptions, localities and captions come from
+      <a class="link" href="{{ source_url }}" target="_blank" rel="noopener">Minerals in Thin Section (MINTS) — Reinhardt, J. &amp; Raith, M.M.</a>
+      at the University of the Western Cape. Photomicrographs are hotlinked from the MINTS origin site,
+      never re-hosted. This is a non-commercial teaching explorer — please credit the original
+      collection when you reuse the material.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

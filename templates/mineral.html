@@ -1,89 +1,164 @@
 {% extends "base.html" %}
-{% block title %}{{ mineral.name }} — MINTS Explorer{% endblock %}
+{% block title %}{{ mineral.name }} — MINTS{% endblock %}
+{% block description %}{{ mineral.name }} in thin section: {{ facts.optic or '—' }}, relief {{ facts.relief or '—' }}. {{ mineral.image_count }} photomicrographs and full optical data.{% endblock %}
+{% block ogtitle %}{{ mineral.name }} in thin section — MINTS{% endblock %}
 {% block content %}
-<nav class="text-xs text-zinc-500 mb-5">
-  <a href="{{ url_for('index') }}" class="hover:text-gold">Home</a> /
-  <a href="{{ url_for('minerals') }}" class="hover:text-gold">Minerals</a> /
-  <span class="text-zinc-300">{{ mineral.name }}</span>
-</nav>
 
-<header class="rounded-3xl border border-edge bg-panel/50 p-6 sm:p-8">
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div>
-      <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">{{ mineral.name }}</h1>
-      <p class="font-mono text-sm text-gold mt-3 break-words">{{ mineral | formula }}</p>
+<section class="relative overflow-hidden">
+  <div class="mineral-glow" aria-hidden="true"></div>
+  <div class="mx-auto max-w-[1400px] px-5 pt-12 sm:px-8">
+    <nav class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+      <a class="hover:text-paper" href="{{ url_for('minerals') }}">Index</a>
+      <span>/</span>
+      <a class="hover:text-paper" href="{{ url_for('minerals', letter=letter) }}">{{ letter }}</a>
+      <span>/</span>
+      <span class="text-muted">{{ mineral.name }}</span>
+    </nav>
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+      <div class="min-w-0">
+        <h1 class="font-display text-[clamp(2.8rem,7vw,5.6rem)] font-light leading-[0.94] tracking-[-0.03em] break-words">{{ mineral.name }}</h1>
+        {% if mineral | formula %}
+        <p class="formula mt-4 font-mono text-[14px] text-muted break-words">{{ mineral | formula }}</p>
+        {% endif %}
+        <div class="mt-7 flex flex-wrap gap-2">
+          <span class="badge">{{ mineral.crystal_system }}</span>
+          {% if facts.optic %}<span class="badge">{{ facts.optic }}</span>{% endif %}
+          {% if facts.relief %}<span class="badge">Relief · {{ facts.relief }}</span>{% endif %}
+          <span class="badge">{{ mineral.image_count }} photographs</span>
+          {% if mineral.series %}<span class="badge">{{ mineral.series|length }} series</span>{% endif %}
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2">
+        <div class="bg-panel px-4 py-4 min-w-0">
+          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Birefringence Δn</dt>
+          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.birefringence or '—' }}</dd>
+        </div>
+        <div class="bg-panel px-4 py-4 min-w-0">
+          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Optic angle 2V</dt>
+          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.optic_angle or '—' }}</dd>
+        </div>
+        <div class="bg-panel px-4 py-4 min-w-0">
+          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Optic class &amp; sign</dt>
+          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.optic or '—' }}</dd>
+        </div>
+        <div class="bg-panel px-4 py-4 min-w-0">
+          <dt class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-dim">Relief</dt>
+          <dd class="mt-1.5 font-display text-[17px] leading-snug break-words">{{ facts.relief or '—' }}</dd>
+        </div>
+      </dl>
     </div>
-    <span class="rounded-full bg-crystal/20 text-violet-200 border border-crystal/40 px-4 py-1.5 text-sm font-semibold shrink-0">{{ mineral.crystal_system }}</span>
   </div>
-  <div class="mt-5 flex flex-wrap gap-2 text-xs">
-    <span class="pill">{{ mineral.series_count }} image series</span>
-    <span class="pill">{{ mineral.image_count }} photomicrographs</span>
-    <a class="pill pill-link" href="{{ mineral.source_urls.mineral_data }}" target="_blank" rel="noopener">Mineral Data on MINTS ↗</a>
-    <a class="pill pill-link" href="{{ mineral.source_urls.images_index }}" target="_blank" rel="noopener">Images Index on MINTS ↗</a>
-  </div>
-</header>
+</section>
 
+<!-- ───────────────────────────── data ───────────────────────────── -->
+<section class="mx-auto mt-20 max-w-[1400px] px-5 sm:px-8">
+  <div class="grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
+    <div class="lg:sticky lg:top-24 lg:self-start">
+      <div class="label">Optical signature</div>
+      <h2 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.4rem)] font-light leading-tight tracking-tight">
+        What the microscope shows
+      </h2>
+
+      <div class="mt-8 space-y-7">
+        {% if facts.birefringence %}
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-dim">Birefringence Δn</span>
+            <span class="font-mono text-[11px] leading-relaxed text-muted break-words">{{ facts.birefringence }}</span>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if facts.optic_angle %}
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-dim">Optic angle 2V</span>
+            <span class="font-mono text-[11px] leading-relaxed text-muted break-words">{{ facts.optic_angle }}</span>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if facts.colour %}
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-dim">Colour / pleochroism</div>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{{ facts.colour }}</p>
+        </div>
+        {% endif %}
+
+        {% if facts.distinctive %}
+        <div class="border-l-2 pl-4" style="border-color: var(--accent)">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-dim">Distinctive properties</div>
+          <p class="mt-2 text-[15px] leading-relaxed">{{ facts.distinctive }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <div class="label">Full optical data</div>
+      {% for key, title in blocks %}
+      {% set block = mineral.data_blocks.get(key) or {} %}
+      {% if block %}
+      <h3 class="mt-8 font-display text-[20px] font-light tracking-tight first:mt-5">{{ title }}</h3>
+      <dl class="mt-3 divide-y divide-line border-t border-line">
+        {% for label, value in block.items() %}
+        <div class="grid gap-1 py-4 sm:grid-cols-[190px_1fr] sm:gap-6">
+          <dt class="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-dim min-w-0 break-words">{{ label }}</dt>
+          <dd class="text-[14.5px] leading-relaxed text-paper/90 min-w-0 break-words">
+            {% if value is string %}{{ value or '—' }}
+            {% else %}{% for v in value %}{{ v }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% if not value %}—{% endif %}{% endif %}
+          </dd>
+        </div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────── diagrams (kept) ───────────────────────────── -->
 {% if mineral.diagram_images %}
-<section class="mt-8">
-  <h2 class="section-title">Crystal drawing &amp; n–Δn chart</h2>
-  <p class="text-xs text-zinc-500 mt-1">Drawings by M.M. Raith, via the MINTS origin site. Click to enlarge.</p>
-  <div class="mt-4 grid sm:grid-cols-2 gap-4">
+<section class="mx-auto mt-20 max-w-[1400px] px-5 sm:px-8">
+  <div class="label">Drawings &amp; charts</div>
+  <h2 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.4rem)] font-light tracking-tight">Crystal drawing &amp; n–Δn chart</h2>
+  <p class="text-xs text-dim mt-2">Drawings by M.M. Raith, via the MINTS origin site. Click to enlarge.</p>
+  <div class="mt-6 grid gap-4 sm:grid-cols-2">
     {% for d in mineral.diagram_images %}
-    <figure class="rounded-2xl border border-edge bg-white overflow-hidden cursor-pointer" onclick="openLightbox('{{ d.url | urlenc }}', '{{ mineral.name }} — diagram')">
+    <figure class="diagram-card" onclick="openLightbox('{{ d.url | urlenc }}', '{{ mineral.name }} — diagram')">
       <img src="{{ d.url | urlenc }}" alt="{{ mineral.name }} diagram" loading="lazy" class="w-full h-auto">
-      <figcaption class="px-3 py-2 text-xs text-zinc-600 bg-zinc-100">{{ loop.index == 1 and 'Crystal drawing' or 'n–Δn chart' }} · MINTS</figcaption>
+      <figcaption class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-600 bg-zinc-100">{{ loop.index == 1 and 'Crystal drawing' or 'n–Δn chart' }} · MINTS</figcaption>
     </figure>
     {% endfor %}
   </div>
 </section>
 {% endif %}
 
-<section class="mt-8">
-  <h2 class="section-title">Mineral data</h2>
-  <div class="mt-4 grid lg:grid-cols-2 gap-4">
-    {% for key, title, accent in blocks %}
-    {% set block = mineral.data_blocks.get(key) or {} %}
-    {% if block %}
-    <article class="rounded-2xl border border-edge bg-panel/60 p-5 block-{{ accent }}">
-      <h3 class="font-display font-bold text-lg text-white flex items-center gap-2"><span class="dot dot-{{ accent }}"></span>{{ title }}</h3>
-      <dl class="mt-4 space-y-3">
-        {% for label, value in block.items() %}
-        <div class="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] gap-3 text-sm">
-          <dt class="text-zinc-500 font-medium min-w-0 break-words">{{ label }}</dt>
-          <dd class="text-zinc-200 leading-relaxed min-w-0 break-words">
-            {% if value is string %}{{ value or '—' }}
-            {% else %}{% for v in value %}{{ v }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}
-          </dd>
-        </div>
-        {% endfor %}
-      </dl>
-    </article>
-    {% endif %}
-    {% endfor %}
-  </div>
-</section>
-
-<section class="mt-10">
-  <h2 class="section-title">Photomicrographs</h2>
+<!-- ───────────────────────────── photomicrographs (kept) ───────────────────────────── -->
+<section class="mx-auto mt-20 max-w-[1400px] px-5 sm:px-8">
+  <div class="label">Photomicrographs</div>
+  <h2 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.4rem)] font-light tracking-tight">Through the microscope</h2>
   {% if not mineral.series %}
-  <p class="mt-3 text-sm text-zinc-500 rounded-2xl border border-dashed border-edge p-6 text-center">
+  <p class="mt-6 text-sm text-muted rounded-sm border border-dashed border-line p-6 text-center">
     No photomicrographs attached to this mineral on MINTS yet — the MINTS team notes the database is expanded over time.
   </p>
   {% endif %}
   {% for s in mineral.series %}
-  <article class="mt-6 rounded-3xl border border-edge bg-panel/40 overflow-hidden">
-    <div class="p-5 sm:p-6 border-b border-edge flex flex-wrap justify-between gap-3">
-      <div>
-        <h3 class="font-display font-bold text-xl text-white">{{ s.title or 'Image series' }}</h3>
-        <p class="text-sm text-zinc-400 mt-1">
+  <article class="mt-8 rounded-sm border border-line bg-panel-2/60 overflow-hidden">
+    <div class="p-5 sm:p-6 border-b border-line flex flex-wrap justify-between gap-3">
+      <div class="min-w-0">
+        <h3 class="font-display text-[20px] font-light leading-snug">{{ s.title or 'Image series' }}</h3>
+        <p class="text-sm text-muted mt-1">
           {{ s.info.rock or '' }}{% if s.info.locality %} · {{ s.info.locality }}{% endif %}
         </p>
-        <p class="text-xs text-zinc-500 mt-1">
+        <p class="font-mono text-[10px] tracking-wide text-dim mt-1.5">
           {% if s.info.source %}Source: {{ s.info.source }} · {% endif %}
           {% if s.info.photos %}Photos: {{ s.info.photos }}{% endif %}
         </p>
       </div>
-      <a href="{{ s.url }}" target="_blank" rel="noopener" class="text-xs font-semibold text-gold hover:underline self-start">View on MINTS ↗</a>
+      <a href="{{ s.url }}" target="_blank" rel="noopener" class="link text-xs font-semibold self-start whitespace-nowrap">View on MINTS ↗</a>
     </div>
 
     {% set ppl = s.images | selectattr('section', 'equalto', 'PPL') | list %}
@@ -105,13 +180,13 @@
                  class="w-full aspect-[3/2] object-cover cursor-pointer"
                  onclick="openLightbox('{{ im.full_size_url | urlenc }}', {{ im.label | tojson }})">
             <figcaption class="p-3">
-              <p class="text-sm font-medium text-zinc-100 leading-snug">{{ im.label }}</p>
-              <p class="text-xs text-zinc-500 mt-1.5">
+              <p class="text-sm font-medium text-paper leading-snug">{{ im.label }}</p>
+              <p class="font-mono text-[10px] tracking-wide text-dim mt-1.5">
                 {% if im.width_of_view %}Width {{ im.width_of_view }} · {% endif %}
                 {% if im.polarizer_orientation %}pol {{ im.polarizer_orientation }}{% endif %}
               </p>
-              {% if im.comment %}<p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">{{ im.comment }}</p>{% endif %}
-              <a href="{{ im.full_size_url | urlenc }}" target="_blank" rel="noopener" class="text-xs text-gold hover:underline mt-2 inline-block">Full-size image ↗</a>
+              {% if im.comment and im.comment.strip() %}<p class="text-xs text-muted mt-1.5 leading-relaxed">{{ im.comment }}</p>{% endif %}
+              <a href="{{ im.full_size_url | urlenc }}" target="_blank" rel="noopener" class="link text-xs mt-2 inline-block">Full-size image ↗</a>
             </figcaption>
           </figure>
           {% endfor %}
@@ -124,39 +199,79 @@
   {% endfor %}
 </section>
 
-<div id="lightbox" class="lightbox hidden" onclick="if(event.target===this) closeLightbox()">
-  <button class="absolute top-4 right-4 text-white text-3xl leading-none px-3" onclick="closeLightbox()" aria-label="Close">×</button>
-  <figure class="max-w-5xl w-full px-4">
-    <img id="lightbox-img" src="" alt="" class="w-full h-auto max-h-[82vh] object-contain bg-ink">
-    <figcaption id="lightbox-cap" class="text-center text-sm text-zinc-300 mt-3"></figcaption>
+<!-- ───────────────────────────── series ───────────────────────────── -->
+{% if mineral.series %}
+<section class="mx-auto mt-24 max-w-[1400px] px-5 sm:px-8">
+  <div class="label">Photo series</div>
+  <h2 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.4rem)] font-light tracking-tight">{{ mineral.series|length }} photographed section{{ '' if mineral.series|length == 1 else 's' }}</h2>
+  <div class="mt-8 grid gap-5 md:grid-cols-2">
+    {% for s in mineral.series %}
+    <article class="series-card">
+      <div class="font-mono text-[9.5px] uppercase tracking-[0.2em] text-dim">Series {{ loop.index }}</div>
+      {% if s.title %}<h3 class="mt-2 font-display text-[19px] leading-snug">{{ s.title }}</h3>{% endif %}
+      <p class="mt-1 text-[13.5px] text-muted">
+        {{ s.info.rock or '' }}{% if s.info.locality %} · {{ s.info.locality }}{% endif %}
+      </p>
+      {% if s.info.source or s.info.photos %}
+      <p class="mt-2 font-mono text-[10px] leading-relaxed tracking-wide text-dim">
+        {% if s.info.source %}Source: {{ s.info.source }}{% endif %}{% if s.info.photos %} · Photos: {{ s.info.photos }}{% endif %}
+      </p>
+      {% endif %}
+      {% if s.images %}
+      <ul class="mt-4 space-y-1.5 border-t border-line pt-4">
+        {% for im in s.images[:14] %}
+        <li class="flex gap-3 text-[13px] leading-relaxed text-muted">
+          <span class="mt-[7px] inline-block h-1 w-1 shrink-0 rounded-full" style="background: var(--accent)"></span>
+          <span>{{ im.label }}</span>
+        </li>
+        {% endfor %}
+        {% if s.images|length > 14 %}
+        <li class="pl-4 font-mono text-[10px] uppercase tracking-[0.16em] text-dim">+ {{ s.images|length - 14 }} more captions</li>
+        {% endif %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ───────────────────────────── neighbours ───────────────────────────── -->
+<section class="mx-auto mt-24 max-w-[1400px] px-5 sm:px-8">
+  <div class="grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2">
+    <a href="{{ url_for('mineral_detail', mineral_id=prev_m.mineral_id) }}" class="neighbour">
+      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">← Previous</span>
+      <span class="mt-2 block font-display text-[24px] leading-none">{{ prev_m.name }}</span>
+    </a>
+    <a href="{{ url_for('mineral_detail', mineral_id=next_m.mineral_id) }}" class="neighbour text-right">
+      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Next →</span>
+      <span class="mt-2 block font-display text-[24px] leading-none">{{ next_m.name }}</span>
+    </a>
+  </div>
+  {% if related %}
+  <div class="mt-10">
+    <div class="label">Also {{ mineral.crystal_system }}</div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {% for r in related %}
+      <a href="{{ url_for('mineral_detail', mineral_id=r.mineral_id) }}" class="chip">{{ r.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="mt-12 border-t border-line pt-6">
+    <p class="text-sm leading-relaxed text-muted">
+      Data &amp; photomicrographs: <a class="link" href="{{ mineral.source_urls.mineral_data }}" target="_blank" rel="noopener">Mineral Data on MINTS ↗</a>
+      · <a class="link" href="{{ mineral.source_urls.images_index }}" target="_blank" rel="noopener">Images Index on MINTS ↗</a>
+      — Reinhardt, J. &amp; Raith, M.M., <a class="link" href="{{ source_url }}" target="_blank" rel="noopener">Minerals in Thin Section</a>.
+    </p>
+  </div>
+</section>
+
+<div id="lightbox" class="lightbox" hidden onclick="if(event.target===this) closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+  <figure class="lightbox-figure">
+    <img id="lightbox-img" src="" alt="">
+    <figcaption id="lightbox-cap" class="lightbox-cap"></figcaption>
   </figure>
 </div>
-{% endblock %}
-{% block scripts %}
-<script>
-  // PPL / +Pol tabs
-  document.querySelectorAll('[data-tabs]').forEach(bar => {
-    const article = bar.closest('article');
-    bar.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        article.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-  });
-  function openLightbox(src, cap) {
-    document.getElementById('lightbox-img').src = src;
-    document.getElementById('lightbox-cap').textContent = cap || '';
-    document.getElementById('lightbox').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeLightbox() {
-    document.getElementById('lightbox').classList.add('hidden');
-    document.getElementById('lightbox-img').src = '';
-    document.body.style.overflow = '';
-  }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-</script>
 {% endblock %}
